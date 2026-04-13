@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>tiny · 数据分析师</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;800&family=Noto+Serif+SC:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0c0d18;
+      --surface:   rgba(255,255,255,.045);
+      --border:    rgba(255,255,255,.09);
+      --accent:    #c9a96e;
+      --accent-lt: rgba(201,169,110,.13);
+      --text-1:    #edeae0;
+      --text-2:    #9590a8;
+      --text-3:    #524e60;
+      --radius:    14px;
+      --shadow:    0 2px 32px rgba(0,0,0,.4);
+    }
+
+    /* ── GRADIENT BG ANIMATION ── */
+    @keyframes gradientDrift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    html {
+      scroll-behavior: smooth;
+      min-height: 100%;
+      background: linear-gradient(
+        135deg,
+        #0a0b16 0%,
+        #0d1225 20%,
+        #0f1530 40%,
+        #120d22 60%,
+        #0b1019 80%,
+        #0a0b16 100%
+      );
+      background-size: 400% 400%;
+      animation: gradientDrift 18s ease infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: .4; transform: scale(.75); }
+    }
+
+    body {
+      font-family: "Noto Serif SC", "SimSun", Georgia, serif;
+      color: var(--text-1);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      height: 60px;
+      background: rgba(12,13,24,.75);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: "Playfair Display", serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 1.8rem; }
+    .nav-links a {
+      font-size: .8rem;
+      letter-spacing: .1em;
+      color: var(--text-2);
+      text-decoration: none;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ── MAIN LAYOUT ── */
+    main {
+      flex: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      width: 100%;
+    }
+
+    section { padding: 80px 0 0; }
+
+    /* ── HERO ── */
+    .hero {
+      padding-top: 148px;
+      padding-bottom: 20px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      font-size: .75rem;
+      color: var(--accent);
+      background: var(--accent-lt);
+      border: 1px solid rgba(201,169,110,.3);
+      border-radius: 999px;
+      padding: .3rem .9rem;
+      margin-bottom: 1.6rem;
+      letter-spacing: .08em;
+      font-family: "Playfair Display", serif;
+    }
+    .hero-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+    .hero h1 {
+      font-family: "Playfair Display", serif;
+      font-size: clamp(2.8rem, 7vw, 4.2rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -.01em;
+      margin-bottom: .65rem;
+      color: var(--text-1);
+    }
+    .hero h1 span {
+      background: linear-gradient(120deg, #e8c47a 0%, #c9a96e 40%, #a87c3e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-title {
+      font-size: 1.05rem;
+      color: var(--text-2);
+      margin-bottom: 1.5rem;
+      font-weight: 300;
+      letter-spacing: .04em;
+    }
+    .hero-desc {
+      font-size: .975rem;
+      color: var(--text-2);
+      line-height: 1.9;
+      max-width: 500px;
+      font-weight: 300;
+    }
+    .hero-actions {
+      display: flex;
+      gap: .75rem;
+      margin-top: 2.2rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .6rem 1.5rem;
+      border-radius: 999px;
+      font-size: .85rem;
+      font-weight: 400;
+      font-family: "Noto Serif SC", serif;
+      letter-spacing: .04em;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all .25s;
+      border: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #c9a96e, #a87c3e);
+      color: #0c0d18;
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(201,169,110,.35);
+      filter: brightness(1.08);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-2);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 60px 0 0;
+    }
+
+    /* ── ABOUT ── */
+    .section-label {
+      font-family: "Playfair Display", serif;
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.2rem;
+      opacity: .8;
+    }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+      transition: transform .25s, box-shadow .25s, border-color .25s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0,0,0,.5);
+      border-color: rgba(201,169,110,.25);
+    }
+    .card-icon {
+      font-size: 1.6rem;
+      margin-bottom: .85rem;
+    }
+    .card h3 {
+      font-family: "Playfair Display", serif;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: .5rem;
+      color: var(--text-1);
+    }
+    .card p {
+      font-size: .85rem;
+      color: var(--text-2);
+      line-height: 1.75;
+      font-weight: 300;
+    }
+
+    /* ── TOOLS / TAGS ── */
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin-top: 1.2rem;
+    }
+    .tag {
+      font-size: .78rem;
+      color: var(--text-2);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: .3rem .8rem;
+      backdrop-filter: blur(6px);
+      letter-spacing: .03em;
+    }
+
+    /* ── WORK HIGHLIGHT ── */
+    .highlight-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-start;
+      margin-top: 1.5rem;
+    }
+    .highlight-icon {
+      font-size: 1.7rem;
+      flex-shrink: 0;
+      width: 52px;
+      height: 52px;
+      background: var(--accent-lt);
+      border: 1px solid rgba(201,169,110,.2);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .highlight-content h3 {
+      font-family: "Playfair Display", serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: .45rem;
+      color: var(--text-1);
+    }
+    .highlight-content p {
+      font-size: .875rem;
+      color: var(--text-2);
+      line-height: 1.85;
+      font-weight: 300;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      margin-top: 100px;
+      border-top: 1px solid var(--border);
+      padding: 2.5rem 1.5rem 3rem;
+      max-width: 860px;
+      margin-left: auto;
+      margin-right: auto;
+      width: 100%;
+    }
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.4rem;
+    }
+    .footer-name {
+      font-family: "Playfair Display", serif;
+      font-size: .875rem;
+      color: var(--text-3);
+      letter-spacing: .06em;
+    }
+    .social-links {
+      display: flex;
+      gap: .75rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .social-link {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      padding: .55rem 1.1rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: .78rem;
+      color: var(--text-2);
+      text-decoration: none;
+      background: var(--surface);
+      backdrop-filter: blur(6px);
+      letter-spacing: .03em;
+      transition: all .22s;
+    }
+    .social-link:hover {
+      border-color: rgba(201,169,110,.5);
+      color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(201,169,110,.15);
+    }
+    .social-link svg {
+      width: 14px; height: 14px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+    .footer-copy {
+      font-size: .72rem;
+      color: var(--text-3);
+      letter-spacing: .05em;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      nav { padding: 0 1rem; }
+      .nav-links { gap: 1rem; }
+      .about-grid { grid-template-columns: 1fr; }
+      .highlight-card { flex-direction: column; gap: 1rem; }
+      section { padding: 60px 0 0; }
+      .hero { padding-top: 100px; }
+      footer { padding: 2rem 1rem 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">tiny</a>
+  <div class="nav-links">
+    <a href="#about">关于</a>
+    <a href="#work">工作</a>
+    <a href="#contact">联系</a>
+  </div>
+</nav>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-badge">帆软 · FineReport</div>
+    <h1>你好，我是 <span>tiny</span></h1>
+    <p class="hero-title">数据分析师 &amp; 产品蓝军</p>
+    <p class="hero-desc">
+      用数据说话，以分析驱动决策。<br>
+      每天深入产品功能数据，发现问题，提供洞察，推动改进。
+    </p>
+    <div class="hero-actions">
+      <a href="#work" class="btn btn-primary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        了解我的工作
+      </a>
+      <a href="#contact" class="btn btn-ghost">联系我</a>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <p class="section-label">关于我</p>
+    <p style="font-size:1rem; color:var(--text-2); line-height:1.75; max-width:560px;">
+      在帆软工作，专注于通过数据分析完成产品功能分析。作为产品蓝军，
+      我会以批判性视角审视产品策略，用数据验证假设，帮助团队做出更好的产品决策。
+    </p>
+    <div class="about-grid">
+      <div class="card">
+        <div class="card-icon">📊</div>
+        <h3>数据分析</h3>
+        <p>从海量用户行为数据中提炼关键指标，构建分析模型，输出可行动的洞察报告。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔍</div>
+        <h3>产品蓝军</h3>
+        <p>以对立视角评估产品功能，挑战既有假设，发现潜在风险，守护产品质量。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">📈</div>
+        <h3>功能分析</h3>
+        <p>深度分析功能使用情况与用户路径，量化功能价值，指导迭代优先级排序。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">💡</div>
+        <h3>数据驱动决策</h3>
+        <p>将复杂数据转化为清晰叙事，与产品、研发团队协作，推动有据可查的决策。</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- WORK -->
+  <section id="work">
+    <p class="section-label">日常工作</p>
+    <div class="highlight-card">
+      <div class="highlight-icon">🏢</div>
+      <div class="highlight-content">
+        <h3>帆软软件</h3>
+        <p>
+          在帆软，我每天通过数据分析完成产品功能的量化评估——追踪关键功能的使用率、留存与转化，
+          识别用户痛点，为产品优化提供数据支撑。同时担任产品蓝军角色，
+          对新功能方案进行压力测试与竞对分析，帮助团队规避风险。
+        </p>
+      </div>
+    </div>
+    <div class="tags" style="margin-top:1.2rem;">
+      <span class="tag">SQL</span>
+      <span class="tag">Python</span>
+      <span class="tag">FineReport</span>
+      <span class="tag">用户行为分析</span>
+      <span class="tag">A/B 测试</span>
+      <span class="tag">竞品分析</span>
+      <span class="tag">数据可视化</span>
+      <span class="tag">产品策略</span>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER / CONTACT -->
+<footer id="contact">
+  <div class="footer-inner">
+    <p class="footer-name">tiny · 帆软软件</p>
+    <div class="social-links">
+      <!-- GitHub -->
+      <a class="social-link" href="#" title="GitHub">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.167 6.839 9.49.5.092.682-.217.682-.483 0-.237-.009-.868-.013-1.703-2.782.605-3.369-1.34-3.369-1.34-.454-1.154-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.682-.103-.254-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836a9.59 9.59 0 012.504.337c1.91-1.294 2.748-1.025 2.748-1.025.546 1.377.202 2.393.1 2.647.64.698 1.028 1.59 1.028 2.682 0 3.842-2.337 4.687-4.565 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.579.688.481C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/>
+        </svg>
+        GitHub
+      </a>
+      <!-- LinkedIn -->
+      <a class="social-link" href="#" title="LinkedIn">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+        </svg>
+        LinkedIn
+      </a>
+      <!-- Twitter / X -->
+      <a class="social-link" href="#" title="X (Twitter)">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+        </svg>
+        X (Twitter)
+      </a>
+      <!-- 微信 -->
+      <a class="social-link" href="#" title="微信">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.539c0 2.21 1.17 4.203 3.002 5.55a.644.644 0 01.232.704l-.395 1.489a.644.644 0 00.926.724l1.938-1.087a.65.65 0 01.48-.063 10.27 10.27 0 002.508.307c.24 0 .476-.008.711-.024a5.956 5.956 0 01-.173-1.378c0-3.668 3.457-6.638 7.719-6.638.253 0 .502.011.749.033C16.765 4.978 13.08 2.188 8.691 2.188zM5.5 7.25a.875.875 0 110 1.75.875.875 0 010-1.75zm6.5 0a.875.875 0 110 1.75.875.875 0 010-1.75zm4 4c-3.308 0-5.993 2.249-5.993 5.024 0 2.774 2.685 5.024 5.993 5.024.668 0 1.308-.096 1.908-.271a.5.5 0 01.37.046l1.493.838a.496.496 0 00.714-.558l-.303-1.146a.497.497 0 01.179-.542C21.08 19.197 22 17.704 22 16.274 22 13.499 19.309 11.25 16 11.25zm-2 3.75a.75.75 0 110 1.5.75.75 0 010-1.5zm4 0a.75.75 0 110 1.5.75.75 0 010-1.5z"/>
+        </svg>
+        微信
+      </a>
+      <!-- 邮件 -->
+      <a class="social-link" href="mailto:hello@example.com" title="Email">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+        </svg>
+        Email
+      </a>
+    </div>
+    <p class="footer-copy">© 2026 tiny · 用数据点亮产品</p>
+  </div>
+</footer>
+
+</body>
+</html>
